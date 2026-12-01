@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PharmaLead AI – Unified Enterprise CRM</title>
+  <style>
+    :root {
+      --navy: #0f2942;
+      --navy-light: #1e3a5f;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    .hidden { display: none !important; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid transparent; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-light); }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-teal:hover { background: var(--teal-dark); }
+    .btn-outline { background: #fff; border-color: #cbd5e1; color: var(--text); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+    .grid { display: grid; gap: 16px; }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; font-family: inherit; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar { width: 245px; background: var(--navy); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+    .sidebar-brand { padding: 18px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-brand h2 { margin: 0; font-size: 17px; }
+    .sidebar-brand small { color: #5eead4; font-size: 11px; }
+    .nav { padding: 10px; flex: 1; overflow-y: auto; }
+    .nav-btn { width: 100%; text-align: left; background: transparent; border: none; color: #cbd5e1; padding: 9px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; margin-bottom: 3px; }
+    .nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-btn.active { background: var(--teal); color: #fff; }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 12px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; }
+    .content { padding: 22px; max-width: 1380px; width: 100%; margin: 0 auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: #f8fafc; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge-high { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .badge-med { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .badge-low { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+    .badge-teal { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
+    .bar-bg { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--teal); }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #091b2e, #0f2942, #0f766e); padding: 20px; }
+    .login-box { background: #fff; border-radius: 16px; max-width: 440px; width: 100%; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); }
+    .toast { position: fixed; bottom: 18px; right: 18px; background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; z-index: 99; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+    @media (max-width: 820px) { .sidebar { width: 190px; } }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-box">
+      <div style="margin-bottom:16px">
+        <span class="badge badge-teal">Unified Single-Server Edition</span>
+        <h1 style="margin:8px 0 4px; color:var(--navy); font-size:22px;">PharmaLead AI</h1>
+        <p style="margin:0; color:var(--muted); font-size:13px;">AI-Powered Pharmaceutical Lead Qualification & Opportunity Acceleration</p>
+      </div>
+      <div id="loginError" class="hidden" style="background:#fef2f2;color:#b91c1c;padding:10px;border-radius:8px;font-size:12px;margin-bottom:12px;"></div>
+      <form id="loginForm" class="grid" style="gap:12px">
+        <div>
+          <label>Work Email</label>
+          <input id="loginEmail" type="email" value="admin@pharmalead.ai" required />
+        </div>
+        <div>
+          <label>Password</label>
+          <input id="loginPass" type="password" value="Admin@123" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:10px">Sign In</button>
+      </form>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;">
+        <div style="font-weight:600;color:var(--navy);margin-bottom:8px;">Quick Demo Role Login:</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="quickLogin('admin@pharmalead.ai','Admin@123')">Admin</button>
+          <button class="btn btn-outline" onclick="quickLogin('manager@pharmalead.ai','Manager@123')">Sales Manager</button>
+          <button class="btn btn-outline" onclick="quickLogin('rep@pharmalead.ai','Rep@123')">Sales Rep</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP VIEW -->
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h2>PharmaLead AI</h2>
+        <small>Unified FastAPI + UI Server</small>
+      </div>
+      <div class="nav" id="sidebarNav"></div>
+      <div style="padding:14px;border-top:1px solid rgba(255,255,255,0.1);font-size:12px;">
+        <div id="userName" style="font-weight:600"></div>
+        <div id="userRole" style="color:#5eead4;text-transform:capitalize"></div>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div style="display:flex;gap:10px;align-items:center;flex:1;">
+          <strong id="pageTitle" style="color:var(--navy)">Dashboard</strong>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn btn-teal" onclick="navigate('new-lead')">+ Capture Lead</button>
+          <a href="/docs" target="_blank" class="btn btn-outline" style="text-decoration:none">API Docs</a>
+          <button class="btn btn-outline" onclick="logout()">Sign Out</button>
+        </div>
+      </header>
+      <main id="pageContent" class="content"></main>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem("pl_token") || "";
+    let currentUser = null;
+    let currentTab = "dashboard";
+
+    const TABS = [
+      { id: "dashboard", label: "Dashboard", roles: ["admin","manager","rep"] },
+      { id: "leads", label: "Lead Management", roles: ["admin","manager","rep"] },
+      { id: "new-lead", label: "Capture / OCR Lead", roles: ["admin","manager","rep"] },
+      { id: "qualification", label: "AI Qualification", roles: ["admin","manager","rep"] },
+      { id: "assignments", label: "Lead Assignment", roles: ["admin","manager","rep"] },
+      { id: "reps", label: "Sales Representatives", roles: ["admin","manager","rep"] },
+      { id: "opportunities", label: "Opportunities", roles: ["admin","manager","rep"] },
+      { id: "assistant", label: "AI Sales Assistant", roles: ["admin","manager","rep"] },
+      { id: "analytics", label: "Analytics & Reports", roles: ["admin","manager","rep"] },
+      { id: "notifications", label: "Notifications", roles: ["admin","manager","rep"] },
+      { id: "users", label: "Users & Audit Logs", roles: ["admin"] },
+      { id: "settings", label: "Settings", roles: ["admin","manager","rep"] },
+    ];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3500);
+    }
+
+    async function api(path, opts = {}) {
+      const headers = opts.headers || {};
+      if (!(opts.body instanceof FormData) && !headers["Content-Type"]) {
+        headers["Content-Type"] = "application/json";
+      }
+      if (token) headers["Authorization"] = "Bearer " + token;
+      const res = await fetch("/api" + path, { ...opts, headers });
+      if (res.status === 401) { logout(); throw new Error("Session expired"); }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : (data.detail?.message || "Request failed"));
+      return data;
+    }
+
+    async function doLogin(email, password) {
+      const errBox = document.getElementById("loginError");
+      errBox.classList.add("hidden");
+      try {
+        const res = await api("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+        token = res.access_token;
+        currentUser = res.user;
+        localStorage.setItem("pl_token", token);
+        initApp();
+      } catch (e) {
+        errBox.textContent = e.message;
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    function quickLogin(email, pass) {
+      document.getElementById("loginEmail").value = email;
+      document.getElementById("loginPass").value = pass;
+      doLogin(email, pass);
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      doLogin(document.getElementById("loginEmail").value, document.getElementById("loginPass").value);
+    });
+
+    function logout() {
+      token = ""; currentUser = null;
+      localStorage.removeItem("pl_token");
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    async function initApp() {
+      if (!token) return;
+      try {
+        currentUser = await api("/auth/me");
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("appView").classList.remove("hidden");
+        document.getElementById("userName").textContent = currentUser.name;
+        document.getElementById("userRole").textContent = currentUser.role;
+        renderNav();
+        navigate("dashboard");
+      } catch {
+        logout();
+      }
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("sidebarNav");
+      nav.innerHTML = TABS.filter(t => t.roles.includes(currentUser.role)).map(t =>
+        `<button class="nav-btn ${currentTab===t.id?'active':''}" onclick="navigate('${t.id}')">${t.label}</button>`
+      ).join("");
+    }
+
+    function badgePriority(p) {
+      const cls = p === "High" ? "badge-high" : (p === "Medium" ? "badge-med" : "badge-low");
+      return `<span class="badge ${cls}">${p}</span>`;
+    }
+
+    async function navigate(tab, param) {
+      currentTab = tab;
+      renderNav();
+      const titleObj = TABS.find(t => t.id === tab);
+      document.getElementById("pageTitle").textContent = titleObj ? titleObj.label : "Lead Detail";
+      const box = document.getElementById("pageContent");
+      box.innerHTML = `<div class="card">Loading...</div>`;
+
+      if (tab === "dashboard") {
+        const d = await api("/analytics/dashboard");
+        const k = d.kpis;
+        box.innerHTML = `
+          <div class="grid grid-4" style="margin-bottom:18px;">
+            <div class="card"><small style="color:var(--muted)">Total Leads</small><div style="font-size:26px;font-weight:700;color:var(--navy)">${k.total_leads}</div><small>${k.qualified_leads} Qualified / ${k.unqualified_leads} Unqualified</small></div>
+            <div class="card"><small style="color:var(--muted)">High-Priority Leads</small><div style="font-size:26px;font-weight:700;color:#b91c1c">${k.high_priority_leads}</div><small>${k.pending_assignments} Pending Assignment</small></div>
+            <div class="card"><small style="color:var(--muted)">Opportunities</small><div style="font-size:26px;font-weight:700;color:var(--teal)">${k.opportunities_created}</div><small>${k.conversion_rate}% Conversion Rate</small></div>
+            <div class="card"><small style="color:var(--muted)">Expected Pipeline</small><div style="font-size:26px;font-weight:700;color:var(--navy)">₹${(k.expected_pipeline_value/100000).toFixed(1)}L</div><small>Avg Assign: ${k.avg_assignment_hours}h • Stalled: ${k.stalled_opportunities_count}</small></div>
+          </div>
+          <div class="grid grid-2">
+            <div class="card">
+              <h3 style="margin-top:0;color:var(--navy)">Territory Performance</h3>
+              ${d.charts.territory_performance.map(t => `
+                <div style="margin-bottom:10px;font-size:12px;">
+                  <div style="display:flex;justify-content:space-between;"><b>${t.territory}</b><span>${t.leads} leads • ₹${t.pipeline_lakhs}L</span></div>
+                  <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, t.leads * 10)}%"></div></div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="card">
+              <h3 style="margin-top:0;color:var(--navy)">Immediate Attention Leads</h3>
+              ${d.immediate_attention.length ? d.immediate_attention.map(l => `
+                <div style="padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <a href="#" onclick="navigate('lead-detail', ${l.id});return false;" style="font-weight:600;color:var(--navy)">${l.organization_name}</a>
+                    <div style="font-size:12px;color:var(--muted)">${l.specialty} • Score ${l.score} • ${l.assigned_rep_name || 'Unassigned'}</div>
+                  </div>
+                  ${badgePriority(l.priority)}
+                </div>
+              `).join("") : "<p style='color:var(--muted);font-size:13px;'>All high-priority leads assigned.</p>"}
+            </div>
+          </div>
+        `;
+      }
+
+      else if (tab === "leads") {
+        const leads = await api("/leads");
+        box.innerHTML = `
+          <div class="card" style="overflow-x:auto">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h3 style="margin:0;color:var(--navy)">All Leads (${leads.length})</h3>
+              <button class="btn btn-outline" onclick="exportLeadsCsv()">Export CSV</button>
+            </div>
+            <table>
+              <thead><tr><th>Organization / Contact</th><th>Specialty</th><th>Territory</th><th>AI Score</th><th>Priority</th><th>Rep</th><th>Consent</th></tr></thead>
+              <tbody>
+                ${leads.map(l => `
+                  <tr>
+                    <td><a href="#" onclick="navigate('lead-detail', ${l.id});return false;" style="font-weight:600;color:var(--navy)">${l.organization_name}</a><br><small style="color:var(--muted)">${l.lead_code} • ${l.contact_name}</small></td>
+                    <td>${l.specialty}<br><small style="color:var(--muted)">${l.product_interest}</small></td>
+                    <td>${l.territory}</td>
+                    <td><b>${l.score}/100</b><br><small style="color:var(--teal)">${l.ml_conversion_probability}% ML</small></td>
+                    <td>${badgePriority(l.priority)} <span class="badge badge-low">${l.status}</span></td>
+                    <td>${l.assigned_rep_name || '<span style="color:#b45309">Pending</span>'}</td>
+                    <td><span class="badge badge-teal">${l.consent_status}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      else if (tab === "lead-detail") {
+        const l = await api(`/leads/${param}`);
+        const ins = await api(`/assistant/insights/${param}`, { method: "POST", body: "{}" });
+        box.innerHTML = `
+          <div class="grid grid-2">
+            <div class="card">
+              <button class="btn btn-outline" onclick="navigate('leads')" style="margin-bottom:10px;">← Back</button>
+              <h2 style="margin:4px 0;color:var(--navy)">${l.organization_name}</h2>
+              <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">${l.lead_code} • ${l.contact_name} • ${l.territory} • ${badgePriority(l.priority)}</p>
+              <div style="font-size:13px;line-height:1.7;">
+                <div><b>Specialty:</b> ${l.specialty} | <b>Product:</b> ${l.product_interest}</div>
+                <div><b>Value:</b> ₹${l.estimated_value.toLocaleString()} | <b>Intent:</b> ${l.purchase_intent}</div>
+                <div><b>Assigned Rep:</b> ${l.assigned_rep_name || "Unassigned"}</div>
+                <div><b>Consent:</b> ${l.consent_status}</div>
+              </div>
+              <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+              <h4 style="margin:0 0 8px;color:var(--navy)">Explainable AI Breakdown (${l.score}/100 | ${l.ml_conversion_probability}% ML)</h4>
+              ${(l.score_explanation || []).map(f => `
+                <div style="margin-bottom:8px;font-size:12px;">
+                  <div style="display:flex;justify-content:space-between;"><b>${f.factor}</b><span>+${f.points}/${f.max_points}</span></div>
+                  <div class="bar-bg"><div class="bar-fill" style="width:${Math.round((f.points/f.max_points)*100)}%"></div></div>
+                  <div style="color:var(--muted)">${f.reason}</div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="card">
+              <h3 style="margin-top:0;color:var(--navy)">AI Opportunity Acceleration</h3>
+              <p style="font-size:13px;">${ins.summary}</p>
+              <div style="background:#f0fdfa;border:1px solid #99f6e4;padding:12px;border-radius:10px;font-size:13px;margin-bottom:14px;">
+                <b>Next Best Action:</b> ${ins.next_best_action.action}<br>
+                <small>Channel: <b>${ins.next_best_action.recommended_channel}</b> • Timeline: <b>${ins.next_best_action.recommended_timeline}</b></small>
+              </div>
+              <button class="btn btn-teal" onclick="navigate('assistant', ${l.id})">Open AI Email & Compliance Copilot</button>
+            </div>
+          </div>
+        `;
+      }
+
+      else if (tab === "new-lead") {
+        box.innerHTML = `
+          <div class="card" style="max-width:860px;">
+            <h3 style="margin-top:0;color:var(--navy)">Capture Lead + OCR/NLP Extraction</h3>
+            <div style="background:#f8fafc;border:1px dashed #94a3b8;padding:12px;border-radius:10px;margin-bottom:16px;">
+              <label>Upload Business Card / RFP or Paste Text</label>
+              <div style="display:flex;gap:8px;margin-bottom:8px;">
+                <input type="file" id="ocrFile" accept=".png,.jpg,.jpeg,.txt" />
+                <button type="button" class="btn btn-teal" onclick="runOcr()">Extract</button>
+              </div>
+              <textarea id="ocrRaw" rows="2" placeholder="Or paste inquiry text here..."></textarea>
+            </div>
+            <form id="newLeadForm" class="grid grid-2">
+              <div><label>Contact Name *</label><input id="nl_contact" required /></div>
+              <div><label>Email *</label><input id="nl_email" type="email" required /></div>
+              <div><label>Phone *</label><input id="nl_phone" required /></div>
+              <div><label>Organization Name *</label><input id="nl_org" required /></div>
+              <div><label>Org Type</label><select id="nl_org_type"><option>Hospital</option><option>Diagnostic Laboratory</option><option>Clinic</option><option>Pharmacy</option><option>Distributor</option><option>Research Institution</option></select></div>
+              <div><label>Specialty</label><select id="nl_spec"><option>Oncology</option><option>Cardiology</option><option>Diagnostics</option><option>Vaccines</option><option>Immunology</option><option>Neurology</option><option>General Medicine</option></select></div>
+              <div><label>Product Interest *</label><input id="nl_prod" value="Oncology Diagnostics Portfolio" required /></div>
+              <div><label>Purchase Intent</label><select id="nl_intent"><option>Demo Request</option><option>Quotation Request</option><option>Product Inquiry</option><option>Partnership</option><option>Research Collaboration</option></select></div>
+              <div><label>Location *</label><input id="nl_loc" value="Bengaluru" required /></div>
+              <div><label>Estimated Value (INR)</label><input id="nl_val" type="number" value="4500000" /></div>
+              <div><label>Lead Source</label><select id="nl_src"><option>Website & Landing Pages</option><option>Medical Conferences & Exhibitions</option><option>Hospital & Diagnostic Lab Inquiries</option><option>Webinars & Scientific Engagements</option><option>CRM & External Applications</option></select></div>
+              <div><label>Consent Status</label><select id="nl_consent"><option>Opted In</option><option>Pending</option><option>Opted Out</option></select></div>
+              <div style="grid-column:1/-1;"><button type="submit" class="btn btn-primary">Save, Score & Auto-Assign Lead</button></div>
+            </form>
+          </div>
+        `;
+        document.getElementById("newLeadForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            const created = await api("/leads", {
+              method: "POST",
+              body: JSON.stringify({
+                lead_type: "Institution",
+                contact_name: document.getElementById("nl_contact").value,
+                email: document.getElementById("nl_email").value,
+                phone: document.getElementById("nl_phone").value,
+                organization_name: document.getElementById("nl_org").value,
+                organization_type: document.getElementById("nl_org_type").value,
+                specialty: document.getElementById("nl_spec").value,
+                product_interest: document.getElementById("nl_prod").value,
+                purchase_intent: document.getElementById("nl_intent").value,
+                location: document.getElementById("nl_loc").value,
+                estimated_value: Number(document.getElementById("nl_val").value),
+                lead_source: document.getElementById("nl_src").value,
+                consent_status: document.getElementById("nl_consent").value,
+                auto_assign: true,
+              }),
+            });
+            showToast(`Saved ${created.lead_code} (Score ${created.score}/100)`);
+            navigate("lead-detail", created.id);
+          } catch (err) {
+            showToast(err.message);
+          }
+        });
+      }
+
+      else if (tab === "qualification" || tab === "analytics") {
+        const rep = await api("/analytics/reports");
+        box.innerHTML = `
+          <div class="card">
+            <h3 style="margin-top:0;color:var(--navy)">Pipeline Funnel & Source Effectiveness</h3>
+            <table>
+              <thead><tr><th>Source</th><th>Leads</th><th>Avg AI Score</th><th>Converted</th></tr></thead>
+              <tbody>${rep.charts.lead_source.map(s => `<tr><td>${s.source}</td><td>${s.leads}</td><td><b>${s.avg_score}</b></td><td>${s.converted}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      else if (tab === "assignments") {
+        const leads = await api("/leads");
+        const first = leads.find(l => !l.assigned_rep_id) || leads[0];
+        const recs = await api(`/assignments/recommendations/${first.id}`);
+        box.innerHTML = `
+          <div class="card">
+            <h3 style="margin-top:0;color:var(--navy)">Top Rep Matches for ${recs.organization_name} (${recs.territory} • ${recs.specialty})</h3>
+            <table>
+              <thead><tr><th>Representative</th><th>Territory</th><th>Load</th><th>Match</th><th>Reasons</th><th>Action</th></tr></thead>
+              <tbody>
+                ${recs.candidates.map(c => `
+                  <tr>
+                    <td><b>${c.name}</b></td><td>${c.territory}</td><td>${c.current_workload}/${c.max_capacity}</td>
+                    <td><b style="color:var(--teal)">${c.match_score}%</b></td>
+                    <td><small>${c.reason_summary}</small></td>
+                    <td><button class="btn btn-primary" onclick="assignRep(${first.id}, ${c.rep_id})">Assign</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      else if (tab === "reps") {
+        const reps = await api("/representatives");
+        box.innerHTML = `<div class="grid grid-2">${reps.map(r => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;"><b>${r.name}</b><span class="badge badge-teal">${r.availability}</span></div>
+            <div style="font-size:12px;color:var(--muted);margin:4px 0 10px;">${r.territory} • Win Rate ${r.win_rate}%</div>
+            <div style="font-size:12px;">Workload: ${r.current_workload}/${r.max_capacity} (${r.utilization_pct}%)</div>
+            <div class="bar-bg" style="margin:6px 0 10px;"><div class="bar-fill" style="width:${r.utilization_pct}%"></div></div>
+            <div style="font-size:12px;"><b>Specializations:</b> ${r.specializations.join(", ")}</div>
+          </div>
+        `).join("")}</div>`;
+      }
+
+      else if (tab === "opportunities") {
+        const opps = await api("/opportunities");
+        box.innerHTML = `<div class="card" style="overflow-x:auto">
+          <h3 style="margin-top:0;color:var(--navy)">Opportunities (${opps.length})</h3>
+          <table><thead><tr><th>Opportunity</th><th>Stage</th><th>Rep</th><th>Value</th><th>Win Prob</th><th>Health</th></tr></thead>
+          <tbody>${opps.map(o => `<tr>
+            <td><b>${o.title}</b><br><small>${o.opp_code}</small></td>
+            <td>${o.stage}</td><td>${o.rep_name}</td>
+            <td>₹${(o.estimated_value/100000).toFixed(1)}L</td><td>${o.win_probability}%</td>
+            <td>${o.is_stalled ? '<span class="badge badge-high">Stalled</span>' : '<span class="badge badge-teal">Active</span>'}</td>
+          </tr>`).join("")}</tbody></table></div>`;
+      }
+
+      else if (tab === "assistant") {
+        const leads = await api("/leads");
+        const lid = param || leads[0].id;
+        const draft = await api(`/assistant/email-draft/${lid}`, { method: "POST", body: "{}" });
+        box.innerHTML = `
+          <div class="card" style="max-width:860px;">
+            <h3 style="margin-top:0;color:var(--navy)">AI Email Draft & MLR Compliance Check (${draft.mode})</h3>
+            <div style="margin-bottom:10px;"><label>Subject</label><input id="em_sub" value="${draft.subject.replace(/"/g,'&quot;')}" /></div>
+            <div style="margin-bottom:10px;"><label>Body</label><textarea id="em_body" rows="10">${draft.body}</textarea></div>
+            <div id="compResult" style="padding:10px;border-radius:8px;background:#f0fdfa;font-size:12px;margin-bottom:12px;">
+              <b>Compliance Status:</b> ${draft.compliance.status} (Consent: ${draft.compliance.consent_status})
+            </div>
+            <button class="btn btn-teal" onclick="checkComp(${lid})">Run MLR Compliance Check</button>
+          </div>
+        `;
+      }
+
+      else if (tab === "notifications") {
+        const n = await api("/notifications");
+        box.innerHTML = `<div class="card"><h3 style="margin-top:0;color:var(--navy)">Notifications (${n.unread_count} unread)</h3>
+          ${n.items.map(i => `<div style="padding:10px;border-bottom:1px solid var(--border)"><b>${i.title}</b><div style="font-size:12px;color:var(--muted)">${i.message}</div></div>`).join("")}
+        </div>`;
+      }
+
+      else if (tab === "users") {
+        const [users, logs] = await Promise.all([api("/users"), api("/audit-logs")]);
+        box.innerHTML = `<div class="grid grid-2">
+          <div class="card"><h3 style="margin-top:0;color:var(--navy)">Users (${users.length})</h3>
+            ${users.map(u => `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><b>${u.name}</b> (${u.role}) — <small>${u.email}</small></div>`).join("")}
+          </div>
+          <div class="card"><h3 style="margin-top:0;color:var(--navy)">Recent Audit Logs</h3>
+            ${logs.slice(0,12).map(l => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;"><b>${l.action}</b>: ${l.details}</div>`).join("")}
+          </div>
+        </div>`;
+      }
+
+      else if (tab === "settings") {
+        const cfg = await api("/settings");
+        box.innerHTML = `<div class="card" style="max-width:700px;">
+          <h3 style="margin-top:0;color:var(--navy)">System Runtime Status</h3>
+          <p style="font-size:13px;"><b>AI Mode:</b> ${cfg.llm_mode}</p>
+          <p style="font-size:13px;"><b>OCR Mode:</b> ${cfg.ocr_mode}</p>
+          <p style="font-size:13px;"><b>Database:</b> ${cfg.database_dialect}</p>
+          <p style="font-size:13px;"><b>Strict MLR Compliance Guardrails:</b> ${cfg.compliance_strict_mode ? "Enabled" : "Disabled"}</p>
+        </div>`;
+      }
+    }
+
+    async function runOcr() {
+      const fd = new FormData();
+      const file = document.getElementById("ocrFile").files[0];
+      const raw = document.getElementById("ocrRaw").value;
+      if (file) fd.append("file", file);
+      if (raw) fd.append("raw_text", raw);
+      try {
+        const res = await api("/leads/ocr-extract", { method: "POST", body: fd });
+        const f = res.extracted_fields;
+        document.getElementById("nl_contact").value = f.contact_name || "";
+        document.getElementById("nl_email").value = f.email || "";
+        document.getElementById("nl_phone").value = f.phone || "";
+        document.getElementById("nl_org").value = f.organization_name || "";
+        document.getElementById("nl_prod").value = f.product_interest || "";
+        document.getElementById("nl_loc").value = f.location || "";
+        showToast("Extracted via " + res.ocr_engine);
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function assignRep(leadId, repId) {
+      try {
+        const r = await api("/assignments/manual", { method: "POST", body: JSON.stringify({ lead_id: leadId, rep_id: repId }) });
+        showToast(r.message);
+        navigate("assignments");
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function checkComp(leadId) {
+      const r = await api("/assistant/compliance-check", {
+        method: "POST",
+        body: JSON.stringify({
+          lead_id: leadId,
+          subject: document.getElementById("em_sub").value,
+          body: document.getElementById("em_body").value,
+        }),
+      });
+      document.getElementById("compResult").innerHTML = `<b>Compliance Status:</b> ${r.status} ${r.violations.length ? "<br>" + r.violations.join("<br>") : ""}`;
+    }
+
+    async function exportLeadsCsv() {
+      const res = await fetch("/api/leads/export/csv", { headers: { Authorization: "Bearer " + token } });
+      if (!res.ok) return showToast("CSV export failed");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "pharmalead_leads.csv";
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Leads CSV exported");
+    }
+
+    if (token) initApp();
+  </script>
+</body>
+</html>
